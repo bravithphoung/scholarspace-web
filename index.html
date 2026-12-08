@@ -359,8 +359,12 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- Admin Backup / Restore JSON Quick Controls -->
+          <!-- Admin Cloud Sync & Backup / Restore JSON Quick Controls -->
           <div id="adminBackupControls" class="hidden sm:flex items-center gap-1.5">
+            <button type="button" onclick="openCloudSyncModal()" id="headerCloudSyncBtn" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#6c5ce7] border border-indigo-200/60 text-xs font-semibold transition flex items-center gap-1.5" title="Cloud Sync (Cross-Browser)">
+              <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="headerCloudText" class="hidden xl:inline">Cloud Sync</span>
+            </button>
             <button type="button" onclick="exportBackupJson()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/60 text-xs font-semibold transition flex items-center gap-1.5" title="Backup JSON">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
               <span id="headerBackupText" class="hidden xl:inline">Backup</span>
@@ -428,13 +432,29 @@
       onSnapshot
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-    // Optional Firebase configuration object for cross-device cloud sync
+    // Optional Firebase configuration object for cross-device / cross-browser cloud sync
+    // បំពេញ Firebase Config របស់អ្នកនៅទីនេះ ដើម្បីឱ្យ Chrome, Brave, Edge និងទូរស័ព្ទ ប្រើទិន្នន័យរួមគ្នា៖
     const MY_FIREBASE_CONFIG = {};
 
+    const CUSTOM_FB_STORAGE_KEY = 'eduflow_custom_firebase_config_v1';
+    function getSavedCustomFirebaseConfig() {
+      try {
+        const raw = window.localStorage ? window.localStorage.getItem(CUSTOM_FB_STORAGE_KEY) : null;
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.apiKey) ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     const injectedConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const savedCustomFbConfig = getSavedCustomFirebaseConfig();
     const firebaseConfig = (injectedConfig && injectedConfig.apiKey)
       ? injectedConfig
-      : (MY_FIREBASE_CONFIG && MY_FIREBASE_CONFIG.apiKey ? MY_FIREBASE_CONFIG : null);
+      : (MY_FIREBASE_CONFIG && MY_FIREBASE_CONFIG.apiKey
+          ? MY_FIREBASE_CONFIG
+          : savedCustomFbConfig);
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'eduflow-learn-suite-prod';
     const STORAGE_KEY = 'eduflow_learn_suite_db_v3';
@@ -1054,6 +1074,107 @@
       }
     }
 
+
+    // ----------------------------------------------------
+    // CLOUD SYNC SETTINGS MODAL (CROSS-BROWSER / CROSS-DEVICE)
+    // ----------------------------------------------------
+    function updateCloudIndicatorUI() {
+      const isConnected = Boolean(db && state.fbUser);
+      const dot = document.getElementById('headerCloudDot');
+      const txt = document.getElementById('headerCloudText');
+      if (dot) {
+        dot.className = isConnected
+          ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-amber-500';
+      }
+      if (txt) {
+        txt.textContent = isConnected
+          ? tx('Cloud Synced', 'Cloud Synced')
+          : tx('Local Only', 'Local Only');
+      }
+    }
+
+    window.openCloudSyncModal = function() {
+      if (state.currentUser?.role !== 'admin') return;
+      const isConnected = Boolean(db && state.fbUser);
+      const currentCfgJson = firebaseConfig ? JSON.stringify(firebaseConfig, null, 2) : '';
+      const modal = document.getElementById('modalContainer');
+      modal.innerHTML = `
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">${escapeHtml(tx('ភ្ជាប់ Cloud Database (Cloud Sync)', 'Cloud Database Sync'))}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(tx('ភ្ជាប់ Firebase ដើម្បីឱ្យ Chrome, Brave និងឧបករណ៍ផ្សេងៗប្រើទិន្នន័យរួមគ្នា', 'Connect Firebase so Chrome, Brave, and other devices share the same live data'))}</p>
+          </div>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">${getIcon('x', 'w-4 h-4')}</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="p-3.5 rounded-2xl ${isConnected ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-amber-50 border border-amber-200 text-amber-800'} text-xs leading-relaxed">
+            ${isConnected
+              ? escapeHtml(tx('កំពុងភ្ជាប់ Cloud Sync ជោគជ័យ! រាល់គណនី Teacher និង Student នឹងធ្វើបច្ចុប្បន្នភាពរួមគ្នាគ្រប់ Browser។', 'Cloud Sync is ACTIVE! All Teacher and Student accounts sync automatically across browsers.'))
+              : escapeHtml(tx('បច្ចុប្បន្ន Web កំពុងរក្សាទុកក្នុង LocalStorage របស់ Browser នីមួយៗ (ទើបបើកក្នុង Chrome និង Brave ឃើញទិន្នន័យផ្សេងគ្នា)។ សូមបិទភ្ជាប់ Firebase Config ខាងក្រោម ឬប្រើ Backup/Restore JSON។', 'Currently storing data in browser-specific LocalStorage (which is why Chrome and Brave show separate data). Paste your Firebase Config below or use Backup/Restore JSON.'))}
+          </div>
+          <form onsubmit="saveCloudSyncConfig(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(tx('Firebase Config (JSON Format)', 'Firebase Config (JSON Format)'))}</label>
+              <textarea id="cloudFirebaseConfigInput" rows="7" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#6c5ce7] outline-none text-xs font-mono bg-slate-50">${escapeHtml(currentCfgJson)}</textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              ${savedCustomFbConfig ? `
+                <button type="button" onclick="clearCloudSyncConfig()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                  ${escapeHtml(tx('ផ្តាច់ការភ្ជាប់ Cloud', 'Disconnect Cloud'))}
+                </button>
+              ` : '<div></div>'}
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">${escapeHtml(tx('បិទ', 'Close'))}</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-xs font-semibold shadow-sm">
+                  ${escapeHtml(tx('រក្សាទុក & ភ្ជាប់ Cloud', 'Save & Connect Cloud'))}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+      openModal();
+    };
+
+    window.saveCloudSyncConfig = function(e) {
+      e.preventDefault();
+      const raw = (document.getElementById('cloudFirebaseConfigInput')?.value || '').trim();
+      if (!raw) return;
+      try {
+        // Support pasting either pure JSON or JS object snippet
+        const normalizedJson = raw
+          .replace(/const\s+\w+\s*=\s*/, '')
+          .replace(/;\s*$/, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"');
+        const parsed = JSON.parse(normalizedJson);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast(tx('Firebase Config ត្រូវតែមាន apiKey និង projectId!', 'Firebase Config must include apiKey and projectId!'), 'error');
+          return;
+        }
+        window.localStorage.setItem(CUSTOM_FB_STORAGE_KEY, JSON.stringify(parsed));
+        showToast(tx('បានរក្សាទុក Firebase Config! កំពុងផ្ទុកទំព័រឡើងវិញ...', 'Firebase Config saved! Reloading...'), 'success');
+        setTimeout(() => window.location.reload(), 700);
+      } catch (err) {
+        showToast(tx('ទម្រង់ JSON មិនត្រឹមត្រូវទេ! សូមពិនិត្យម្តងទៀត។', 'Invalid JSON format! Please check your config.'), 'error');
+      }
+    };
+
+    window.clearCloudSyncConfig = function() {
+      window.localStorage.removeItem(CUSTOM_FB_STORAGE_KEY);
+      showToast(tx('បានផ្តាច់ Cloud Config រួចរាល់! កំពុងផ្ទុកឡើងវិញ...', 'Cloud Config cleared! Reloading...'), 'info');
+      setTimeout(() => window.location.reload(), 600);
+    };
+
     // ----------------------------------------------------
     // BACKUP & RESTORE JSON FOR ADMIN
     // ----------------------------------------------------
@@ -1621,6 +1742,13 @@
             if (state.currentUser) renderCurrentPage();
           } else {
             hydrated[colName] = true;
+            // Push initial local seed/existing records to Firestore if cloud collection is empty
+            const localItems = Array.isArray(state[stateKey]) ? state[stateKey] : [];
+            localItems.forEach(localItem => {
+              if (localItem && localItem.id) {
+                setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, localItem.id), localItem).catch(() => {});
+              }
+            });
           }
         });
       };
@@ -1796,6 +1924,7 @@
         avatarEl.innerHTML = renderAvatarInner(state.currentUser.name, avatarUrl);
       }
 
+      updateCloudIndicatorUI();
       const backupCtrl = document.getElementById('adminBackupControls');
       if (backupCtrl) {
         if (state.currentUser.role === 'admin') {
