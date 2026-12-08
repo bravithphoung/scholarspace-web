@@ -1632,70 +1632,10 @@
       return state.currentUser.role === 'admin';
     }
 
-    function isAdminPostedAssignment(asg) {
-      if (!asg) return false;
-      const posterName = asg.authorName || asg.teacherName || '';
-      return normalizeAuthorRole(asg.authorRole, posterName) === 'admin';
-    }
-
-    function isStudentSubmittedForAssignment(assignmentId, studentEmail) {
-      const emailLower = String(studentEmail || '').trim().toLowerCase();
-      if (!assignmentId || !emailLower) return false;
-      return state.submissions.some(
-        s => s.assignmentId === assignmentId && String(s.studentEmail || '').trim().toLowerCase() === emailLower
-      );
-    }
-
-    function getSubmissionForAssignment(assignmentId, studentEmail) {
-      const emailLower = String(studentEmail || '').trim().toLowerCase();
-      if (!assignmentId || !emailLower) return null;
-      return state.submissions.find(
-        s => s.assignmentId === assignmentId && String(s.studentEmail || '').trim().toLowerCase() === emailLower
-      ) || null;
-    }
-
-    function getRequiredSubmissionStatusSummary(asg) {
-      const adminPosted = isAdminPostedAssignment(asg);
-      const totalStudents = state.students.filter(s => adminPosted || isSameMajor(s.className || '', asg.className || '')).length;
-      const submittedStudents = state.submissions.filter(s => s.assignmentId === asg.id && s.submitterRole !== 'teacher').length;
-      const teacherSubmitted = adminPosted
-        ? state.submissions.some(s => s.assignmentId === asg.id && s.submitterRole === 'teacher')
-        : null;
-      return {
-        adminPosted,
-        totalStudents,
-        submittedStudents,
-        teacherSubmitted
-      };
-    }
-
-    function isAssignmentVisibleForCurrentUser(asg) {
-      if (!state.currentUser || !asg) return false;
-      const role = state.currentUser.role;
-      // 1/ Admin Assignments ត្រូវមើលឃើញទាំងអស់
-      if (role === 'admin') return true;
-
-      // 2/ Teacher Assignments បើ Admin ជាអ្នកដាក់ Teacher and Student ទាំងអស់មើលឃើញ
-      if (isAdminPostedAssignment(asg)) return true;
-
-      // 3/ Teacher Assignments ដែល Teacher ដាក់៖ មើលឃើញតែក្នុងជំនាញដូចគ្នាប៉ុណ្ណោះ (IT ឃើញតែ IT, Acc ឃើញតែ Acc)
-      const myMajor = getUserMajor();
-      if (!myMajor) return false;
-      return isSameMajor(asg.className || '', myMajor);
-    }
-
     function canManageAssignment(asg) {
       if (!state.currentUser || !asg) return false;
       const role = state.currentUser.role;
-      // Admin អាចកែប្រែ និងលុបបានទាំងអស់
-      if (role === 'admin') return true;
-      // Teacher អាចកែប្រែ និងលុបបានតែកិច្ចការក្នុងជំនាញរបស់ខ្លួនដែល Teacher ដាក់ (មិនអាចកែកិច្ចការរបស់ Admin ឬជំនាញផ្សេងបានទេ)
-      if (role === 'teacher') {
-        if (isAdminPostedAssignment(asg)) return false;
-        const myMajor = getUserMajor();
-        return Boolean(myMajor && isSameMajor(asg.className || '', myMajor));
-      }
-      return false;
+      return role === 'admin' || role === 'teacher';
     }
 
     function matchesSearchTerm(term, ...fields) {
@@ -2577,7 +2517,7 @@
     function renderTeacherHomeView() {
       const majorStudents = getScopedStudentsForCurrentUser();
       const teacherMajor = getUserMajor();
-      const myAssignments = state.assignments.filter(a => isAssignmentVisibleForCurrentUser(a));
+      const myAssignments = state.assignments.filter(a => isSameMajor(a.className || '', teacherMajor));
 
       return `
         ${renderWelcomeBanner(
@@ -2631,33 +2571,15 @@
                   const posterName = a.authorName || a.teacherName || 'Teacher';
                   const posterRole = normalizeAuthorRole(a.authorRole, posterName);
                   return `
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
                       <div>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="font-bold text-slate-900 text-sm">${escapeHtml(a.title)}</span>
-                          ${isAdminPostedAssignment(a) ? `
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">${escapeHtml(tx('តម្រូវឱ្យគ្រូ Submit', 'Teacher Submit Required'))}</span>
-                          ` : ''}
-                        </div>
+                        <div class="font-bold text-slate-900 text-sm">${escapeHtml(a.title)}</div>
                         <div class="text-xs text-slate-500 mt-0.5 tabular-nums">${escapeHtml(tx('ផុតកំណត់៖', 'Due:'))} ${escapeHtml(a.dueDate || 'N/A')} • ${escapeHtml(tx('ពិន្ទុពេញ៖', 'Max Score:'))} ${escapeHtml(String(a.maxScore || 100))}</div>
                         <div class="text-[11px] font-medium text-slate-500 mt-0.5">${escapeHtml(formatPostedByText(posterName, posterRole))}</div>
                       </div>
-                      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                        ${isAdminPostedAssignment(a) ? (
-                          getSubmissionForAssignment(a.id, state.currentUser?.email) ? `
-                            <button type="button" onclick="openViewScoreAndAnswerModal('${escapeJsSingleQuote(a.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">
-                              ${escapeHtml(tx('បាន Submit រួច', 'Submitted'))}
-                            </button>
-                          ` : `
-                            <button type="button" onclick="openSubmitAssignmentModal('${escapeJsSingleQuote(a.id)}')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">
-                              ${escapeHtml(tx('Submit កិច្ចការ Admin', 'Submit Admin Task'))}
-                            </button>
-                          `
-                        ) : ''}
-                        <button onclick="openSubmissionsReviewModal('${escapeJsSingleQuote(a.id)}')" class="px-3 py-1.5 rounded-xl bg-[#6c5ce7] text-white text-xs font-semibold tabular-nums">
-                          ${escapeHtml(tx('ពិនិត្យកិច្ចការ', 'Review'))} (${subCount})
-                        </button>
-                      </div>
+                      <button onclick="openSubmissionsReviewModal('${escapeJsSingleQuote(a.id)}')" class="px-3 py-1.5 rounded-xl bg-[#6c5ce7] text-white text-xs font-semibold shrink-0 tabular-nums">
+                        ${escapeHtml(tx('ពិនិត្យកិច្ចការ', 'Review'))} (${subCount})
+                      </button>
                     </div>
                   `;
                 }).join('')}
@@ -2694,7 +2616,7 @@
     function renderStudentHomeView() {
       const myMajor = getUserMajor();
       const myEmail = (state.currentUser.email || '').toLowerCase();
-      const myAssignments = state.assignments.filter(a => isAssignmentVisibleForCurrentUser(a));
+      const myAssignments = state.assignments.filter(a => isSameMajor(a.className || '', myMajor));
       const myMaterials = state.materials.filter(m => isSameMajor(m.className || '', myMajor));
       const mySubs = state.submissions.filter(s => (s.studentEmail || '').toLowerCase() === myEmail);
       const myAttendance = state.attendance.filter(a => (a.studentEmail || '').toLowerCase() === myEmail);
@@ -2754,12 +2676,7 @@
                   return `
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
                       <div>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="font-bold text-slate-900 text-sm">${escapeHtml(a.title)}</span>
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isAdminPostedAssignment(a) ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-[#6c5ce7]'}">
-                            ${isAdminPostedAssignment(a) ? escapeHtml(tx('ដាក់ដោយ Admin • ត្រូវ Submit', 'Admin Task • Required')) : escapeHtml(tx('ដាក់ដោយ Teacher • ត្រូវ Submit', 'Teacher Task • Required'))}
-                          </span>
-                        </div>
+                        <div class="font-bold text-slate-900 text-sm">${escapeHtml(a.title)}</div>
                         <div class="text-xs text-slate-500 mt-0.5 tabular-nums">${escapeHtml(tx('ផុតកំណត់៖', 'Due:'))} ${escapeHtml(a.dueDate || 'N/A')} • ${escapeHtml(tx('ពិន្ទុពេញ៖', 'Max Score:'))} ${escapeHtml(String(a.maxScore || 100))}</div>
                       </div>
                       ${sub ? `
@@ -2769,7 +2686,7 @@
                         </button>
                       ` : `
                         <button type="button" onclick="openSubmitAssignmentModal('${escapeJsSingleQuote(a.id)}')" class="px-3 py-1.5 rounded-xl bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-xs font-semibold shrink-0">
-                          ${escapeHtml(tx('ត្រូវ Submit កិច្ចការ', 'Submit Required'))}
+                          ${escapeHtml(tx('ប្រគល់កិច្ចការ', 'Submit'))}
                         </button>
                       `}
                     </div>
@@ -4095,13 +4012,12 @@
     function renderAssignmentsView() {
       const role = state.currentUser?.role;
       const isStudent = role === 'student';
-      const isTeacher = role === 'teacher';
-      const isAdmin = role === 'admin';
+      const myMajor = getUserMajor();
       const term = (state.sectionSearch || state.searchQuery || '').toLowerCase();
 
       const list = state.assignments.filter(a => {
-        if (!isAssignmentVisibleForCurrentUser(a)) return false;
-        if (isAdmin && state.sectionMajorFilter !== '__ALL__' && !isSameMajor(a.className || '', state.sectionMajorFilter)) {
+        if (isStudent && !isSameMajor(a.className || '', myMajor)) return false;
+        if (!isStudent && role === 'admin' && state.sectionMajorFilter !== '__ALL__' && !isSameMajor(a.className || '', state.sectionMajorFilter)) {
           return false;
         }
         return matchesSearchTerm(term, a.title, a.description, a.className, a.authorName || a.teacherName);
@@ -4111,12 +4027,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
             <h1 class="text-2xl font-bold text-slate-900">${escapeHtml(tx('កិច្ចការសាលា និងពិន្ទុ (Assignments & Grading)', 'Assignments & Grading'))}</h1>
-            <p class="text-sm text-slate-500 mt-1">
-              ${escapeHtml(tx(
-                '1/ បើ Admin ដាក់ Assignments៖ ទាំង Teacher និង Student ត្រូវតែ Submit • 2/ បើ Teacher ដាក់ Assignments៖ Student ត្រូវតែ Submit',
-                '1/ Admin assignments require both Teacher & Student submissions • 2/ Teacher assignments require Student submissions'
-              ))}
-            </p>
+            <p class="text-sm text-slate-500 mt-1">${escapeHtml(tx('បង្កើតកិច្ចការ ភ្ជាប់ Link / File ប្រគល់កិច្ចការ និងដាក់ពិន្ទុ', 'Create assignments, attach links or files, submit work, and grade submissions'))}</p>
           </div>
           ${!isStudent ? `
             <button onclick="openAddAssignmentModal()" class="px-4 py-2.5 bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-sm font-semibold rounded-xl shadow-sm self-start inline-flex items-center gap-1.5">
@@ -4130,14 +4041,14 @@
           <input type="text" value="${escapeAttr(state.sectionSearch)}" oninput="updateSectionSearch(this.value)"
             placeholder="${escapeAttr(tx('ស្វែងរកចំណងជើងកិច្ចការ ខ្លឹមសារ ឬជំនាញ...', 'Search assignment title, details, or major...'))}"
             class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 focus:border-[#6c5ce7] outline-none text-sm bg-slate-50 focus:bg-white transition" />
-          ${(!isStudent && isAdmin) ? `
+          ${(!isStudent && role === 'admin') ? `
             <select onchange="updateSectionMajorFilter(this.value)"
               class="px-3.5 py-2 rounded-xl border border-slate-200 focus:border-[#6c5ce7] outline-none text-sm bg-white text-slate-700">
               <option value="__ALL__" ${state.sectionMajorFilter === '__ALL__' ? 'selected' : ''}>${escapeHtml(tx('គ្រប់ជំនាញ (All Majors)', 'All Majors'))}</option>
               ${buildClassOptionsHTML(state.sectionMajorFilter === '__ALL__' ? '' : state.sectionMajorFilter)}
             </select>
           ` : ''}
-          ${(term || (!isStudent && isAdmin && state.sectionMajorFilter !== '__ALL__')) ? `
+          ${(term || (!isStudent && role === 'admin' && state.sectionMajorFilter !== '__ALL__')) ? `
             <button onclick="clearSectionFilters()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 inline-flex items-center gap-1">
               ${getIcon('x', 'w-3.5 h-3.5')}
               <span>${escapeHtml(tx('សម្អាត', 'Reset'))}</span>
@@ -4151,53 +4062,23 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${list.map(a => {
               const myEmail = (state.currentUser.email || '').toLowerCase();
-              const mySub = getSubmissionForAssignment(a.id, myEmail);
+              const mySub = state.submissions.find(s => s.assignmentId === a.id && (s.studentEmail || '').toLowerCase() === myEmail);
               const allSubsCount = state.submissions.filter(s => s.assignmentId === a.id).length;
               const allowManage = canManageAssignment(a);
               const posterName = a.authorName || a.teacherName || 'Teacher';
               const posterRole = normalizeAuthorRole(a.authorRole, posterName);
-              const adminPosted = isAdminPostedAssignment(a);
-              const statusSummary = getRequiredSubmissionStatusSummary(a);
-              const teacherMustSubmit = isTeacher && adminPosted;
 
               return `
                 <div class="glass-card glass-card-hover p-5 flex flex-col justify-between">
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-2">
-                      <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                        <span class="px-2.5 py-1 rounded-full bg-[#edeaff] text-[#6c5ce7] text-xs font-semibold truncate">${escapeHtml(a.className)}</span>
-                        ${adminPosted ? `
-                          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">
-                            ${escapeHtml(tx('Admin ដាក់ • Teacher & Student ត្រូវ Submit', 'Admin • Teacher & Student Must Submit'))}
-                          </span>
-                        ` : `
-                          <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-[#6c5ce7] text-[10px] font-bold shrink-0">
-                            ${escapeHtml(tx('Teacher ដាក់ • Student ត្រូវ Submit', 'Teacher • Student Must Submit'))}
-                          </span>
-                        `}
-                      </div>
+                      <span class="px-2.5 py-1 rounded-full bg-[#edeaff] text-[#6c5ce7] text-xs font-semibold truncate">${escapeHtml(a.className)}</span>
                       <span class="text-xs font-bold text-slate-700 shrink-0 tabular-nums">${escapeHtml(tx('ពិន្ទុពេញ៖', 'Max:'))} ${escapeHtml(String(a.maxScore || 100))}</span>
                     </div>
                     <h3 class="font-bold text-slate-900 text-base">${escapeHtml(a.title)}</h3>
                     <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(a.description || '')}</p>
                     ${renderAttachmentBlock(a.linkUrl, a.file)}
-
-                    <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2 tabular-nums">
-                      <span>
-                        ${escapeHtml(tx('Student Submit៖', 'Student Submissions:'))}
-                        <strong class="text-slate-900">${statusSummary.submittedStudents}/${statusSummary.totalStudents}</strong>
-                      </span>
-                      ${adminPosted ? `
-                        <span>
-                          ${escapeHtml(tx('Teacher Submit៖', 'Teacher Submission:'))}
-                          <strong class="${statusSummary.teacherSubmitted ? 'text-emerald-700' : 'text-rose-600'}">
-                            ${statusSummary.teacherSubmitted ? escapeHtml(tx('បាន Submit', 'Submitted')) : escapeHtml(tx('មិនទាន់ Submit', 'Pending'))}
-                          </strong>
-                        </span>
-                      ` : ''}
-                    </div>
-
-                    <div class="text-xs text-slate-500 mt-2.5 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+                    <div class="text-xs text-slate-500 mt-3 flex flex-wrap items-center justify-between gap-2 tabular-nums">
                       <span>${escapeHtml(tx('ផុតកំណត់៖', 'Due:'))} <strong>${escapeHtml(a.dueDate || 'N/A')}</strong></span>
                       <span class="font-medium text-[#6c5ce7]">${escapeHtml(formatPostedByText(posterName, posterRole))}</span>
                     </div>
@@ -4212,28 +4093,13 @@
                         </button>
                       ` : `
                         <button type="button" onclick="openSubmitAssignmentModal('${escapeJsSingleQuote(a.id)}')" class="px-3.5 py-2 rounded-xl bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-xs font-semibold">
-                          ${escapeHtml(tx('ត្រូវប្រគល់កិច្ចការ (Submit)', 'Submit Required Work'))}
+                          ${escapeHtml(tx('ប្រគល់កិច្ចការ (Submit)', 'Submit Assignment'))}
                         </button>
                       `
                     ) : `
-                      <div class="flex flex-wrap items-center gap-2">
-                        ${teacherMustSubmit ? (
-                          mySub ? `
-                            <button type="button" onclick="openViewScoreAndAnswerModal('${escapeJsSingleQuote(a.id)}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                              ${getIcon('checkCircle', 'w-3.5 h-3.5')}
-                              <span>${escapeHtml(tx('គ្រូបាន Submit • មើលចម្លើយ', 'Teacher Submitted • View'))}</span>
-                            </button>
-                          ` : `
-                            <button type="button" onclick="openSubmitAssignmentModal('${escapeJsSingleQuote(a.id)}')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                              ${getIcon('upload', 'w-3.5 h-3.5')}
-                              <span>${escapeHtml(tx('គ្រូត្រូវ Submit កិច្ចការ Admin', 'Teacher Submit Required'))}</span>
-                            </button>
-                          `
-                        ) : ''}
-                        <button type="button" onclick="openSubmissionsReviewModal('${escapeJsSingleQuote(a.id)}')" class="px-3.5 py-2 rounded-xl bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-xs font-semibold tabular-nums">
-                          ${escapeHtml(tx('ពិនិត្យ និងដាក់ពិន្ទុ', 'Review & Grade'))} (${allSubsCount})
-                        </button>
-                      </div>
+                      <button type="button" onclick="openSubmissionsReviewModal('${escapeJsSingleQuote(a.id)}')" class="px-3.5 py-2 rounded-xl bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-xs font-semibold tabular-nums">
+                        ${escapeHtml(tx('ពិនិត្យ និងដាក់ពិន្ទុ', 'Review & Grade'))} (${allSubsCount})
+                      </button>
                       ${allowManage ? `
                         <div class="flex items-center gap-1.5">
                           <button type="button" onclick="openEditAssignmentModal('${escapeJsSingleQuote(a.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-semibold inline-flex items-center gap-1">
@@ -4274,12 +4140,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(tx('ជំនាញ', 'Major'))}</label>
-              ${role === 'teacher' ? `
-                <input type="text" value="${escapeAttr(defaultClass)}" disabled class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-100 text-slate-600 font-semibold cursor-not-allowed" />
-                <input type="hidden" id="newAsgClass" value="${escapeAttr(defaultClass)}" />
-              ` : `
-                <select id="newAsgClass" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">${buildClassOptionsHTML(defaultClass)}</select>
-              `}
+              <select id="newAsgClass" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">${buildClassOptionsHTML(defaultClass)}</select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(tx('ពិន្ទុពេញ', 'Max Score'))}</label>
@@ -4329,15 +4190,10 @@
       const id = 'asg_' + Date.now();
       const posterName = state.currentUser.name;
       const posterRole = normalizeAuthorRole(role, posterName);
-      const targetClass = role === 'teacher' ? getUserMajor() : document.getElementById('newAsgClass').value;
-      if (!targetClass) {
-        showToast(tx('គណនីគ្រូមិនទាន់បានកំណត់ជំនាញបង្រៀនទេ!', 'Teacher account does not have an assigned major!'), 'error');
-        return;
-      }
       const obj = {
         id,
         title: document.getElementById('newAsgTitle').value.trim(),
-        className: targetClass,
+        className: document.getElementById('newAsgClass').value,
         maxScore: Number(document.getElementById('newAsgMaxScore').value) || 100,
         dueDate: document.getElementById('newAsgDueDate').value,
         linkUrl: document.getElementById('newAsgLink').value.trim(),
@@ -4379,12 +4235,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(tx('ជំនាញ', 'Major'))}</label>
-              ${state.currentUser?.role === 'teacher' ? `
-                <input type="text" value="${escapeAttr(a.className || '')}" disabled class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-100 text-slate-600 font-semibold cursor-not-allowed" />
-                <input type="hidden" id="editAsgClass" value="${escapeAttr(a.className || '')}" />
-              ` : `
-                <select id="editAsgClass" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">${buildClassOptionsHTML(a.className || '')}</select>
-              `}
+              <select id="editAsgClass" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">${buildClassOptionsHTML(a.className || '')}</select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(tx('ពិន្ទុពេញ', 'Max Score'))}</label>
@@ -4433,12 +4284,9 @@
         return;
       }
 
-      const nextClassName = state.currentUser?.role === 'teacher'
-        ? state.assignments[idx].className
-        : document.getElementById('editAsgClass').value;
       const updated = {
         title: document.getElementById('editAsgTitle').value.trim(),
-        className: nextClassName,
+        className: document.getElementById('editAsgClass').value,
         maxScore: Number(document.getElementById('editAsgMaxScore').value) || 100,
         dueDate: document.getElementById('editAsgDueDate').value,
         linkUrl: document.getElementById('editAsgLink').value.trim(),
@@ -4482,28 +4330,20 @@
 
     window.openSubmitAssignmentModal = function(assignmentId) {
       const asg = state.assignments.find(a => a.id === assignmentId);
-      const role = state.currentUser?.role;
-      if (!asg || (role !== 'student' && role !== 'teacher')) return;
-      if (role === 'teacher' && !isAdminPostedAssignment(asg)) {
-        showToast(tx('កិច្ចការដែលគ្រូដាក់ផ្ទាល់ គឺសម្រាប់តែសិស្ស Submit ប៉ុណ្ណោះ!', 'Teacher-created assignments are for Student submissions!'), 'info');
-        return;
-      }
-      const isTeacherSub = role === 'teacher';
+      if (!asg) return;
       const modal = document.getElementById('modalContainer');
       modal.innerHTML = `
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h3 class="text-lg font-bold text-slate-900">${escapeHtml(tx('ប្រគល់កិច្ចការ៖', 'Submit:'))} ${escapeHtml(asg.title)}</h3>
-            <p class="text-xs text-slate-500 mt-0.5 tabular-nums">
-              ${isTeacherSub ? `${escapeHtml(tx('កិច្ចការដាក់ដោយ Admin • តម្រូវឱ្យគ្រូ Submit', 'Admin Assignment • Teacher Submission Required'))}` : `${escapeHtml(tx('ពិន្ទុពេញ៖', 'Max Score:'))} ${escapeHtml(String(asg.maxScore || 100))}`} • ${escapeHtml(tx('ផុតកំណត់៖', 'Due:'))} ${escapeHtml(asg.dueDate || 'N/A')}
-            </p>
+            <p class="text-xs text-slate-500 mt-0.5 tabular-nums">${escapeHtml(tx('ពិន្ទុពេញ៖', 'Max Score:'))} ${escapeHtml(String(asg.maxScore || 100))} • ${escapeHtml(tx('ផុតកំណត់៖', 'Due:'))} ${escapeHtml(asg.dueDate || 'N/A')}</p>
           </div>
           <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">${getIcon('x', 'w-4 h-4')}</button>
         </div>
         <form onsubmit="saveStudentSubmission(event, '${escapeJsSingleQuote(asg.id)}')" class="p-5 space-y-4">
           <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">${escapeHtml(tx('ចម្លើយ / កំណត់ចំណាំ / របាយការណ៍ (Notes & Answer)', 'Notes, Answer & Report'))} <span class="text-rose-500">*</span></label>
-            <textarea id="subAnswerText" rows="3" required placeholder="${escapeAttr(tx('សរសេរចម្លើយ របាយការណ៍ ឬកំណត់ចំណាំរបស់អ្នក...', 'Write your answer, report, or notes...'))}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+            <label class="block text-sm font-medium text-slate-700 mb-1">${escapeHtml(tx('ចម្លើយ / កំណត់ចំណាំ (Answer Notes)', 'Answer Notes'))} <span class="text-rose-500">*</span></label>
+            <textarea id="subAnswerText" rows="3" required placeholder="${escapeAttr(tx('សរសេរចម្លើយ ឬពន្យល់អំពីកិច្ចការរបស់អ្នក...', 'Write your answer or notes...'))}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">${escapeHtml(tx('តំណភ្ជាប់កិច្ចការ (Link URL - Optional)', 'Work Link URL (Optional)'))}</label>
@@ -4524,14 +4364,7 @@
 
     window.saveStudentSubmission = async function(e, assignmentId) {
       e.preventDefault();
-      const role = state.currentUser?.role;
-      if (role !== 'student' && role !== 'teacher') return;
-      const asg = state.assignments.find(a => a.id === assignmentId);
-      if (role === 'teacher' && asg && !isAdminPostedAssignment(asg)) {
-        showToast(tx('កិច្ចការដែលគ្រូដាក់ផ្ទាល់ គឺសម្រាប់តែសិស្ស Submit ប៉ុណ្ណោះ!', 'Teacher-created assignments are for Student submissions!'), 'info');
-        return;
-      }
-
+      if (state.currentUser?.role !== 'student') return;
       const answerText = document.getElementById('subAnswerText').value.trim();
       const linkUrl = document.getElementById('subLinkUrl').value.trim();
       const fileInput = document.getElementById('subFileInput');
@@ -4553,7 +4386,6 @@
         studentId: state.currentUser.id,
         studentName: state.currentUser.name,
         studentEmail: state.currentUser.email,
-        submitterRole: role,
         className: getUserMajor(),
         answerText,
         linkUrl,
@@ -4570,8 +4402,7 @@
         saveStateToLocalStorage();
         renderCurrentPage();
         closeModal();
-        const roleLabelKm = role === 'teacher' ? 'គ្រូបង្រៀន' : 'សិស្ស';
-        await logActivity(`${roleLabelKm}បានប្រគល់កិច្ចការ`, `${state.currentUser.name} - ${answerText.slice(0, 40)}`);
+        await logActivity('សិស្សបានប្រគល់កិច្ចការ', `${state.currentUser.name} - ${answerText.slice(0, 40)}`);
         showToast(tx('បានប្រគល់កិច្ចការជោគជ័យ!', 'Assignment submitted successfully!'), 'success');
       } catch (err) {
         showToast(tx('មានបញ្ហាក្នុងការប្រគល់កិច្ចការ', 'Error submitting assignment'), 'error');
@@ -4582,7 +4413,7 @@
       const asg = state.assignments.find(a => a.id === assignmentId);
       if (!asg || !state.currentUser) return;
       const myEmail = (state.currentUser.email || '').toLowerCase();
-      const sub = getSubmissionForAssignment(assignmentId, myEmail);
+      const sub = state.submissions.find(s => s.assignmentId === assignmentId && (s.studentEmail || '').toLowerCase() === myEmail);
       if (!sub) return;
 
       const isGraded = sub.status === 'graded' && sub.score !== null && sub.score !== undefined;
@@ -4632,8 +4463,6 @@
     window.openSubmissionsReviewModal = function(assignmentId) {
       const asg = state.assignments.find(a => a.id === assignmentId);
       if (!asg) return;
-      const role = state.currentUser?.role;
-      const canGrade = role === 'admin' || (role === 'teacher' && !isAdminPostedAssignment(asg));
       const subs = state.submissions.filter(s => s.assignmentId === assignmentId);
       const modal = document.getElementById('modalContainer');
       modal.innerHTML = `
@@ -4645,39 +4474,13 @@
           <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">${getIcon('x', 'w-4 h-4')}</button>
         </div>
         <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-          ${!canGrade ? `
-            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
-              ${getIcon('lock', 'w-4 h-4 text-amber-700 shrink-0')}
-              <span>${escapeHtml(tx(
-                isAdminPostedAssignment(asg)
-                  ? 'កិច្ចការនេះដាក់ដោយ Admin — មានតែ Admin ប៉ុណ្ណោះដែលមានសិទ្ធិដាក់ពិន្ទុ និង Save Grade។'
-                  : 'អាចមើលកិច្ចការបានតែប៉ុណ្ណោះ — មានតែ Admin និង Teacher ម្ចាស់កិច្ចការប៉ុណ្ណោះដែលមានសិទ្ធិដាក់ពិន្ទុ។',
-                isAdminPostedAssignment(asg)
-                  ? 'This assignment was created by Admin — only Admin can enter and save grades.'
-                  : 'View-only mode — Only Admin or the assigning Teacher can enter and save grades.'
-              ))}</span>
-            </div>
-          ` : `
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-              ${getIcon('checkCircle', 'w-4 h-4 text-emerald-700 shrink-0')}
-              <span>${escapeHtml(tx(
-                'អ្នកមានសិទ្ធិកែ Score និងចុច Save Grade សម្រាប់កិច្ចការដែលអ្នកបានដាក់ឱ្យ Student ធ្វើ។',
-                'You can edit scores, add feedback, and click Save Grade for assignments you assigned to students.'
-              ))}</span>
-            </div>
-          `}
           ${subs.length === 0 ? `
             <p class="text-center text-slate-400 text-sm py-8">${escapeHtml(tx('មិនទាន់មានសិស្សប្រគល់កិច្ចការនេះនៅឡើយទេ', 'No student submissions yet'))}</p>
           ` : subs.map(sub => `
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-bold text-slate-900 text-sm">${escapeHtml(sub.studentName)}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${sub.submitterRole === 'teacher' ? 'bg-indigo-100 text-[#6c5ce7]' : 'bg-sky-100 text-sky-800'}">
-                      ${sub.submitterRole === 'teacher' ? 'Teacher' : 'Student'}
-                    </span>
-                  </div>
+                  <div class="font-bold text-slate-900 text-sm">${escapeHtml(sub.studentName)}</div>
                   <div class="text-xs text-slate-500">${escapeHtml(sub.studentEmail)}</div>
                 </div>
                 <span class="px-2.5 py-1 rounded-full text-xs font-bold ${sub.status === 'graded' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
@@ -4686,30 +4489,16 @@
               </div>
               <p class="text-sm text-slate-700 bg-white p-3 rounded-xl border border-slate-100">${escapeHtml(sub.answerText || '')}</p>
               ${renderAttachmentBlock(sub.linkUrl, sub.file)}
-              ${canGrade ? `
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-                  <input type="number" id="gradeScore_${escapeAttr(sub.id)}" min="0" max="${escapeAttr(String(asg.maxScore || 100))}" value="${escapeAttr(sub.score ?? '')}" placeholder="${escapeAttr(tx('ពិន្ទុ', 'Score'))}"
-                    class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white tabular-nums" />
-                  <input type="text" id="gradeFeedback_${escapeAttr(sub.id)}" value="${escapeAttr(sub.feedback || '')}" placeholder="${escapeAttr(tx('មតិយោបល់...', 'Feedback...'))}"
-                    class="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
-                  <button type="button" onclick="saveSubmissionGrade('${escapeJsSingleQuote(sub.id)}', ${Number(asg.maxScore || 100)}, '${escapeJsSingleQuote(asg.id)}')"
-                    class="sm:col-span-3 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
-                    ${escapeHtml(tx('រក្សាពិន្ទុ', 'Save Grade'))}
-                  </button>
-                </div>
-              ` : `
-                <div class="p-3 rounded-xl bg-white border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <div class="text-slate-600">
-                    <span class="font-semibold text-slate-700">${escapeHtml(tx('ពិន្ទុ៖', 'Score:'))}</span>
-                    <strong class="text-slate-900 tabular-nums">${sub.status === 'graded' ? `${escapeHtml(String(sub.score))}/${escapeHtml(String(asg.maxScore || 100))}` : escapeHtml(tx('មិនទាន់ដាក់ពិន្ទុ', 'Not graded'))}</strong>
-                    ${sub.feedback ? `<span class="mx-1.5 text-slate-300">•</span><span class="text-slate-600">${escapeHtml(sub.feedback)}</span>` : ''}
-                  </div>
-                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 font-semibold shrink-0">
-                    ${getIcon('lock', 'w-3 h-3')}
-                    <span>${escapeHtml(tx('សិទ្ធិសម្រាប់តែ Admin', 'Admin Only'))}</span>
-                  </span>
-                </div>
-              `}
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+                <input type="number" id="gradeScore_${escapeAttr(sub.id)}" min="0" max="${escapeAttr(String(asg.maxScore || 100))}" value="${escapeAttr(sub.score ?? '')}" placeholder="${escapeAttr(tx('ពិន្ទុ', 'Score'))}"
+                  class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white tabular-nums" />
+                <input type="text" id="gradeFeedback_${escapeAttr(sub.id)}" value="${escapeAttr(sub.feedback || '')}" placeholder="${escapeAttr(tx('មតិយោបល់...', 'Feedback...'))}"
+                  class="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+                <button type="button" onclick="saveSubmissionGrade('${escapeJsSingleQuote(sub.id)}', ${Number(asg.maxScore || 100)}, '${escapeJsSingleQuote(asg.id)}')"
+                  class="sm:col-span-3 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                  ${escapeHtml(tx('រក្សាពិន្ទុ', 'Save Grade'))}
+                </button>
+              </div>
             </div>
           `).join('')}
         </div>
@@ -4718,16 +4507,6 @@
     };
 
     window.saveSubmissionGrade = async function(submissionId, maxScore, assignmentId) {
-      const role = state.currentUser?.role;
-      const asg = state.assignments.find(a => a.id === assignmentId);
-      const canTeacherGrade = role === 'teacher' && asg && !isAdminPostedAssignment(asg) && canManageAssignment(asg);
-      if (role !== 'admin' && !canTeacherGrade) {
-        showToast(tx(
-          'អ្នកមិនមានសិទ្ធិរក្សាទុកពិន្ទុ (Save Grade) សម្រាប់កិច្ចការនេះទេ!',
-          'You do not have permission to save grades for this assignment!'
-        ), 'error');
-        return;
-      }
       const scoreInput = document.getElementById(`gradeScore_${submissionId}`);
       const fbInput = document.getElementById(`gradeFeedback_${submissionId}`);
       const rawScore = Number(scoreInput?.value);
@@ -4739,14 +4518,7 @@
       const idx = state.submissions.findIndex(s => s.id === submissionId);
       if (idx === -1) return;
 
-      const updated = {
-        score: rawScore,
-        feedback,
-        status: 'graded',
-        gradedAt: new Date().toISOString(),
-        gradedBy: state.currentUser?.name || 'System',
-        gradedByRole: role
-      };
+      const updated = { score: rawScore, feedback, status: 'graded', gradedAt: new Date().toISOString() };
       try {
         if (db && state.fbUser) await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', submissionId), updated);
         state.submissions[idx] = { ...state.submissions[idx], ...updated };
@@ -4766,7 +4538,7 @@
     function renderStudentGradesView() {
       const myMajor = getUserMajor();
       const myEmail = (state.currentUser.email || '').toLowerCase();
-      const myAssignments = state.assignments.filter(a => isAssignmentVisibleForCurrentUser(a));
+      const myAssignments = state.assignments.filter(a => isSameMajor(a.className || '', myMajor));
       const mySubs = state.submissions.filter(s => (s.studentEmail || '').toLowerCase() === myEmail);
 
       return `
