@@ -251,20 +251,12 @@
         </div>
       </div>
 
-      <!-- Right Unified Login & Student Registration Form -->
+      <!-- Right Login Only Form -->
       <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center bg-white">
         <form id="unifiedAuthForm" onsubmit="handleUnifiedAuthSubmit(event)" class="max-w-lg w-full mx-auto space-y-4">
-          <div class="mb-1">
-            <h3 id="authFormTitle" class="text-xl sm:text-2xl font-bold text-slate-900">ចូលប្រើប្រាស់ / ចុះឈ្មោះគណនី</h3>
-            <p id="authFormSubtitle" class="text-sm text-slate-500 mt-1">បំពេញព័ត៌មានខាងក្រោមដើម្បីចូលប្រើប្រាស់ប្រព័ន្ធ (សម្រាប់សិស្សថ្មី ប្រព័ន្ធនឹងបង្កើតគណនីជូនដោយស្វ័យប្រវត្តិ)</p>
-          </div>
-
-          <div>
-            <label id="authFullNameLabel" class="block text-sm font-medium text-slate-700 mb-1">
-              ឈ្មោះពេញ (Full Name) <span class="text-slate-400 font-normal text-xs">- សម្រាប់សិស្សចុះឈ្មោះថ្មី</span>
-            </label>
-            <input type="text" id="authFullName" placeholder="(អាចរំលងបានបើមានគណនីរួចហើយ)"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#6c5ce7] focus:ring-4 focus:ring-[#6c5ce7]/10 outline-none text-sm transition bg-slate-50/50 focus:bg-white" />
+          <div class="mb-2">
+            <h3 id="authFormTitle" class="text-xl sm:text-2xl font-bold text-slate-900">ចូលប្រើប្រាស់ប្រព័ន្ធ (Sign In)</h3>
+            <p id="authFormSubtitle" class="text-sm text-slate-500 mt-1">បញ្ចូលអ៊ីមែល (Gmail) និងពាក្យសម្ងាត់របស់អ្នកដើម្បីចូលប្រើប្រាស់ប្រព័ន្ធ</p>
           </div>
 
           <div>
@@ -288,41 +280,17 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label id="authMajorLabel" class="block text-sm font-medium text-slate-700 mb-1">
-                ជំនាញសិក្សា (Major)
-              </label>
-              <select id="authClassSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-[#6c5ce7] outline-none text-sm bg-white text-slate-700">
-              </select>
-            </div>
-            <div>
-              <label id="authYearLabel" class="block text-sm font-medium text-slate-700 mb-1">
-                ឆ្នាំសិក្សា (Year)
-              </label>
-              <select id="authYearSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-[#6c5ce7] outline-none text-sm bg-white text-slate-700">
-              </select>
-            </div>
-            <div>
-              <label id="authShiftLabel" class="block text-sm font-medium text-slate-700 mb-1">
-                វេនសិក្សា (Shift)
-              </label>
-              <select id="authShiftSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-[#6c5ce7] outline-none text-sm bg-white text-slate-700">
-              </select>
-            </div>
-          </div>
-
           <div id="authErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm leading-relaxed"></div>
 
           <button type="submit" id="authSubmitBtn"
-            class="w-full py-3 px-4 bg-gradient-to-r from-[#6c5ce7] to-[#5b4bc4] hover:from-[#5e4ed6] hover:to-[#4e3eb5] text-white font-semibold rounded-xl shadow-lg shadow-[#6c5ce7]/25 transition flex items-center justify-center gap-2 text-sm mt-1">
-            <span id="authSubmitBtnText">ចូលប្រើប្រាស់ / ចុះឈ្មោះ (Continue)</span>
+            class="w-full py-3 px-4 bg-gradient-to-r from-[#6c5ce7] to-[#5b4bc4] hover:from-[#5e4ed6] hover:to-[#4e3eb5] text-white font-semibold rounded-xl shadow-lg shadow-[#6c5ce7]/25 transition flex items-center justify-center gap-2 text-sm mt-2">
+            <span id="authSubmitBtnText">ចូលប្រើប្រាស់ (Sign In)</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           </button>
 
           <div id="authHelpBox" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 leading-relaxed space-y-1">
-            <p>• <strong>Admin & Teacher:</strong> បញ្ចូល Gmail និងពាក្យសម្ងាត់ដែល Admin បានបង្កើតជូន។</p>
-            <p>• <strong>Student:</strong> ជ្រើសរើសជំនាញ ឆ្នាំសិក្សា (ឆ្នាំទី 1–4) និងវេនសិក្សា រួចចុចប៊ូតុងខាងលើដើម្បីចុះឈ្មោះចូលរៀន។</p>
+            <p>• <strong>Admin:</strong> អាចបង្កើតគណនីជូន <strong>Teacher</strong> និង <strong>Student</strong> បាន។</p>
+            <p>• <strong>Teacher & Student:</strong> សូមប្រើប្រាស់ Gmail និងពាក្យសម្ងាត់ដែល Admin ឬ Teacher បានបង្កើតជូន (សិស្សមិនអាចបង្កើតគណនីដោយខ្លួនឯងបានទេ)។</p>
           </div>
         </form>
       </div>
@@ -469,8 +437,8 @@
       : (MY_FIREBASE_CONFIG && MY_FIREBASE_CONFIG.apiKey ? MY_FIREBASE_CONFIG : null);
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'eduflow-learn-suite-prod';
-    const STORAGE_KEY = 'eduflow_learn_suite_db_v2';
-    const SESSION_KEY = 'eduflow_learn_suite_session_v2';
+    const STORAGE_KEY = 'eduflow_learn_suite_db_v3';
+    const SESSION_KEY = 'eduflow_learn_suite_session_v3';
     const LANG_KEY = 'eduflow_learn_suite_lang_v2';
     const memoryStorageFallback = {};
 
@@ -717,22 +685,11 @@
       setText('authShiftAfternoonTitle', tx('វេនថ្ងៃ (Afternoon Shift)', 'Afternoon Shift'));
       setText('authShiftEveningTitle', tx('វេនល្ងាច (Evening Shift)', 'Evening Shift'));
 
-      setText('authFormTitle', tx('ចូលប្រើប្រាស់ / ចុះឈ្មោះគណនី', 'Sign In / Student Registration'));
+      setText('authFormTitle', tx('ចូលប្រើប្រាស់ប្រព័ន្ធ (Sign In)', 'Sign In to EduFlow'));
       setText('authFormSubtitle', tx(
-        'បំពេញព័ត៌មានខាងក្រោមដើម្បីចូលប្រើប្រាស់ប្រព័ន្ធ (សម្រាប់សិស្សថ្មី ប្រព័ន្ធនឹងបង្កើតគណនីជូនដោយស្វ័យប្រវត្តិ)',
-        'Enter your credentials below to sign in (New students are registered automatically with their selected Major, Year, and Shift)'
+        'បញ្ចូលអ៊ីមែល (Gmail) និងពាក្យសម្ងាត់របស់អ្នកដើម្បីចូលប្រើប្រាស់ប្រព័ន្ធ',
+        'Enter your Gmail address and password to access your account'
       ));
-
-      const fullNameLabel = document.getElementById('authFullNameLabel');
-      if (fullNameLabel) {
-        fullNameLabel.innerHTML = state.lang === 'en'
-          ? `Full Name <span class="text-slate-400 font-normal text-xs">- Required for new student registration</span>`
-          : `ឈ្មោះពេញ (Full Name) <span class="text-slate-400 font-normal text-xs">- សម្រាប់សិស្សចុះឈ្មោះថ្មី</span>`;
-      }
-      const fullNameInput = document.getElementById('authFullName');
-      if (fullNameInput) {
-        fullNameInput.placeholder = tx('(អាចរំលងបានបើមានគណនីរួចហើយ)', '(Optional if you already have an account)');
-      }
 
       const emailInput = document.getElementById('authEmail');
       if (emailInput) {
@@ -744,7 +701,15 @@
         passwordInput.placeholder = tx('បញ្ចូលពាក្យសម្ងាត់របស់អ្នក', 'Enter your password');
       }
 
-      setText('authSubmitBtnText', tx('ចូលប្រើប្រាស់ / ចុះឈ្មោះ (Continue)', 'Sign In / Register (Continue)'));
+      setText('authSubmitBtnText', tx('ចូលប្រើប្រាស់ (Sign In)', 'Sign In'));
+      const helpBox = document.getElementById('authHelpBox');
+      if (helpBox) {
+        helpBox.innerHTML = state.lang === 'en'
+          ? `<p>• <strong>Admin:</strong> Can create accounts for both <strong>Teachers</strong> and <strong>Students</strong>.</p>
+             <p>• <strong>Teacher & Student:</strong> Sign in with the Gmail and password created by Admin or Teacher (self-registration is disabled).</p>`
+          : `<p>• <strong>Admin:</strong> អាចបង្កើតគណនីជូន <strong>Teacher</strong> និង <strong>Student</strong> បាន។</p>
+             <p>• <strong>Teacher & Student:</strong> សូមប្រើប្រាស់ Gmail និងពាក្យសម្ងាត់ដែល Admin ឬ Teacher បានបង្កើតជូន (សិស្សមិនអាចបង្កើតគណនីដោយខ្លួនឯងបានទេ)។</p>`;
+      }
       setText('sidebarLogoutLabel', tx('ចាកចេញ (Logout)', 'Logout'));
       setText('headerBackupText', tx('Backup', 'Backup'));
       setText('headerRestoreText', tx('Restore', 'Restore'));
@@ -918,7 +883,6 @@
     // SEED DATA & LOCALSTORAGE / FIRESTORE PERSISTENCE
     // ----------------------------------------------------
     function createSeedData() {
-      const today = new Date().toISOString().split('T')[0];
       return {
         adminAccount: {
           name: ADMIN_DISPLAY_NAME,
@@ -927,117 +891,12 @@
           avatar: ''
         },
         classes: [...DEFAULT_CLASS_CATALOG],
-        teachers: [
-          {
-            id: 'tch_1',
-            name: 'Mr. Sokha Mean',
-            email: 'sokha.it@gmail.com',
-            password: '123456',
-            assignedClass: 'Information Technology (IT) - ព័ត៌មានវិទ្យា',
-            avatar: '',
-            createdAt: new Date().toISOString()
-          },
-          {
-            id: 'tch_2',
-            name: 'Ms. Bopha Chan',
-            email: 'bopha.acc@gmail.com',
-            password: '123456',
-            assignedClass: 'Accounting & Finance - គណនេយ្យ និងហិរញ្ញវត្ថុ',
-            avatar: '',
-            createdAt: new Date().toISOString()
-          }
-        ],
-        students: [
-          {
-            id: 'stu_1',
-            name: 'Dara Kim',
-            email: 'dara.it@gmail.com',
-            password: '123456',
-            className: 'Information Technology (IT) - ព័ត៌មានវិទ្យា',
-            academicYear: 'ឆ្នាំទី 1',
-            shift: STUDY_SHIFTS[0].short,
-            avatar: '',
-            createdAt: new Date().toISOString()
-          },
-          {
-            id: 'stu_2',
-            name: 'Sreyneang Ly',
-            email: 'sreyneang.it@gmail.com',
-            password: '123456',
-            className: 'Information Technology (IT) - ព័ត៌មានវិទ្យា',
-            academicYear: 'ឆ្នាំទី 2',
-            shift: STUDY_SHIFTS[1].short,
-            avatar: '',
-            createdAt: new Date().toISOString()
-          },
-          {
-            id: 'stu_3',
-            name: 'Vuthy Meas',
-            email: 'vuthy.it@gmail.com',
-            password: '123456',
-            className: 'Information Technology (IT) - ព័ត៌មានវិទ្យា',
-            academicYear: 'ឆ្នាំទី 3',
-            shift: STUDY_SHIFTS[2].short,
-            avatar: '',
-            createdAt: new Date().toISOString()
-          },
-          {
-            id: 'stu_4',
-            name: 'Chanthou Keo',
-            email: 'chanthou.acc@gmail.com',
-            password: '123456',
-            className: 'Accounting & Finance - គណនេយ្យ និងហិរញ្ញវត្ថុ',
-            academicYear: 'ឆ្នាំទី 1',
-            shift: STUDY_SHIFTS[0].short,
-            avatar: '',
-            createdAt: new Date().toISOString()
-          }
-        ],
-        attendance: [
-          {
-            id: 'att_1',
-            studentId: 'stu_1',
-            studentName: 'Dara Kim',
-            studentEmail: 'dara.it@gmail.com',
-            className: 'Information Technology (IT) - ព័ត៌មានវិទ្យា',
-            academicYear: 'ឆ្នាំទី 1',
-            shift: STUDY_SHIFTS[0].short,
-            date: today,
-            status: 'present',
-            recordedBy: 'Mr. Sokha Mean',
-            recordedByRole: 'teacher'
-          }
-        ],
-        assignments: [
-          {
-            id: 'asg_1',
-            title: 'Lab 01: HTML5, CSS3 & Responsive Layout',
-            className: 'Information Technology (IT) - ព័ត៌មានវិទ្យា',
-            maxScore: 100,
-            dueDate: today,
-            description: 'សូមសរសេរកូដគេហទំព័រ Responsive មួយ រួចភ្ជាប់ Link ឬ Upload ឯកសារកិច្ចការរបស់អ្នក។',
-            linkUrl: 'https://developer.mozilla.org/en-US/docs/Learn',
-            file: null,
-            teacherName: 'Mr. Sokha Mean',
-            authorName: 'Mr. Sokha Mean',
-            authorRole: 'teacher',
-            createdAt: new Date().toISOString()
-          }
-        ],
+        teachers: [],
+        students: [],
+        attendance: [],
+        assignments: [],
         submissions: [],
-        materials: [
-          {
-            id: 'mat_1',
-            title: 'មេរៀនទី ១៖ មូលដ្ឋានគ្រឹះនៃការអភិវឌ្ឍន៍គេហទំព័រ (Web Development Fundamentals)',
-            className: 'Information Technology (IT) - ព័ត៌មានវិទ្យា',
-            description: 'ឯកសារសង្ខេប និងតំណភ្ជាប់សិក្សាសម្រាប់និស្សិតជំនាញព័ត៌មានវិទ្យា។',
-            linkUrl: 'https://web.dev/learn/',
-            file: null,
-            authorName: 'Mr. Sokha Mean',
-            authorRole: 'teacher',
-            createdAt: new Date().toISOString()
-          }
-        ],
+        materials: [],
         announcements: [
           {
             id: 'ann_1',
@@ -1831,12 +1690,8 @@
       const errBox = document.getElementById('authErrorBox');
       errBox.classList.add('hidden');
 
-      const fullNameInput = document.getElementById('authFullName').value.trim();
       const email = document.getElementById('authEmail').value.trim().toLowerCase();
       const password = document.getElementById('authPassword').value.trim();
-      const selectedClass = document.getElementById('authClassSelect').value;
-      const selectedYear = document.getElementById('authYearSelect').value || 'ឆ្នាំទី 1';
-      const selectedShift = normalizeStudentShift(document.getElementById('authShiftSelect').value || STUDY_SHIFTS[0].short);
 
       if (!email || !password) {
         showAuthError(tx('សូមបញ្ចូលអ៊ីមែល (Gmail) និងពាក្យសម្ងាត់ (Password)!', 'Please enter your Gmail address and password!'));
@@ -1912,53 +1767,10 @@
         return;
       }
 
-      if (!fullNameInput) {
-        showAuthError(tx(
-          'គណនីថ្មី! សូមបញ្ចូល "ឈ្មោះពេញ (Full Name)" និងជ្រើសរើស ជំនាញ ឆ្នាំសិក្សា និងវេនសិក្សា ដើម្បីចុះឈ្មោះចូលរៀន។',
-          'New account! Please enter your "Full Name" and choose your Major, Academic Year, and Shift to register.'
-        ));
-        return;
-      }
-      if (!selectedClass) {
-        showAuthError(tx('សូមជ្រើសរើសជំនាញសិក្សា (Major) របស់អ្នក!', 'Please select your Major!'));
-        return;
-      }
-      if (password.length < 4) {
-        showAuthError(tx('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច 4 តួអក្សរ!', 'Password must be at least 4 characters!'));
-        return;
-      }
-
-      const newStudentId = 'stu_' + Date.now();
-      const newStudentObj = {
-        id: newStudentId,
-        name: fullNameInput,
-        email,
-        password,
-        className: selectedClass,
-        academicYear: selectedYear,
-        shift: selectedShift,
-        avatar: '',
-        createdAt: new Date().toISOString()
-      };
-
-      try {
-        if (db && state.fbUser) {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', newStudentId), newStudentObj);
-        }
-        state.students.unshift(newStudentObj);
-        saveStateToLocalStorage();
-        state.currentUser = {
-          role: 'student',
-          ...newStudentObj
-        };
-        saveSession(state.currentUser);
-        await logActivity('សិស្សថ្មីបានចុះឈ្មោះចូលរៀន', `${fullNameInput} - ${selectedClass} (${selectedYear} | ${selectedShift})`);
-        enterWorkspace();
-        showToast(tx('ចុះឈ្មោះចូលរៀន និងរក្សាទុកទិន្នន័យជោគជ័យ!', 'Registered and enrolled successfully!'), 'success');
-      } catch (err) {
-        console.error(err);
-        showAuthError(tx('មានបញ្ហាក្នុងការចុះឈ្មោះ សូមព្យាយាមម្តងទៀត!', 'Registration failed, please try again!'));
-      }
+      showAuthError(tx(
+        'មិនមានគណនីនេះក្នុងប្រព័ន្ធទេ! សូមទាក់ទង Admin ឬ Teacher ដើម្បីបង្កើតគណនីជូនអ្នក (សិស្សមិនអាចបង្កើតគណនីដោយខ្លួនឯងបានទេ)។',
+        'Account not found! Please contact Admin or your Teacher to create an account for you (Student self-registration is disabled).'
+      ));
     };
 
     function showAuthError(msg) {
@@ -2582,7 +2394,11 @@
         ${renderWelcomeBanner(
           tx('គ្រប់គ្រងវត្តមានសិស្សតាមវេនសិក្សាទាំង ៣ (ព្រឹក ថ្ងៃ ល្ងាច) បង្កើតកិច្ចការសាលា ដាក់ពិន្ទុ និងចែករំលែកឯកសារមេរៀន។', 'Manage student attendance across all 3 shifts (Morning, Afternoon, Evening), create assignments, grade submissions, and share learning materials.'),
           `
-            <button onclick="navigateTo('attendance')" class="px-4 py-2.5 rounded-xl bg-white text-[#6c5ce7] hover:bg-indigo-50 font-semibold text-xs shadow-sm transition">
+            <button onclick="openAddStudentModal()" class="px-4 py-2.5 rounded-xl bg-white text-[#6c5ce7] hover:bg-indigo-50 font-semibold text-xs shadow-sm transition inline-flex items-center gap-1.5">
+              ${getIcon('plus', 'w-3.5 h-3.5')}
+              <span>${escapeHtml(tx('បង្កើតគណនីសិស្ស', 'Add Student'))}</span>
+            </button>
+            <button onclick="navigateTo('attendance')" class="px-4 py-2.5 rounded-xl bg-white/15 text-white hover:bg-white/25 border border-white/20 font-semibold text-xs shadow-sm transition">
               ${escapeHtml(tx('ស្រង់វត្តមានតាមវេនទាំង ៣', '3-Shift Attendance'))}
             </button>
             <button onclick="openAddAssignmentModal()" class="px-4 py-2.5 rounded-xl bg-[#141526] text-white hover:bg-[#1f2138] font-semibold text-xs shadow-sm transition inline-flex items-center gap-1.5">
@@ -3395,10 +3211,10 @@
               ${getIcon('printer', 'w-3.5 h-3.5 text-slate-600')}
               <span>${escapeHtml(tx('បោះពុម្ពបញ្ជីសិស្ស', 'Print Roster'))}</span>
             </button>
-            ${isAdmin ? `
+            ${(isAdmin || isTeacher) ? `
               <button type="button" onclick="openAddStudentModal()" class="px-4 py-2.5 bg-[#6c5ce7] hover:bg-[#5b4bc4] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm self-start inline-flex items-center gap-1.5">
                 ${getIcon('plus', 'w-4 h-4')}
-                <span>${escapeHtml(tx('បន្ថែមសិស្សថ្មី', 'Add Student'))}</span>
+                <span>${escapeHtml(tx('បង្កើតគណនីសិស្សថ្មី', 'Add Student Account'))}</span>
               </button>
             ` : ''}
           </div>
@@ -3477,11 +3293,14 @@
     }
 
     window.openAddStudentModal = function() {
-      if (state.currentUser?.role !== 'admin') return;
+      const role = state.currentUser?.role;
+      if (role !== 'admin' && role !== 'teacher') return;
+      const isTeacher = role === 'teacher';
+      const teacherMajor = isTeacher ? getUserMajor() : '';
       const modal = document.getElementById('modalContainer');
       modal.innerHTML = `
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="text-lg font-bold text-slate-900">${escapeHtml(tx('បន្ថែមសិស្សថ្មី', 'Add Student'))}</h3>
+          <h3 class="text-lg font-bold text-slate-900">${escapeHtml(tx('បង្កើតគណនីសិស្សថ្មី', 'Create Student Account'))}</h3>
           <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">${getIcon('x', 'w-4 h-4')}</button>
         </div>
         <form onsubmit="saveNewStudentByAdmin(event)" class="p-5 space-y-4">
@@ -3491,7 +3310,7 @@
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Gmail <span class="text-rose-500">*</span></label>
-            <input type="email" id="addStuEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <input type="email" id="addStuEmail" required placeholder="student@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">${escapeHtml(tx('ពាក្យសម្ងាត់ (Password)', 'Password'))}</label>
@@ -3500,7 +3319,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(tx('ជំនាញ', 'Major'))}</label>
-              <select id="addStuClass" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">${buildClassOptionsHTML()}</select>
+              ${isTeacher ? `
+                <input type="text" value="${escapeAttr(teacherMajor)}" disabled class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-100 text-slate-600 font-semibold cursor-not-allowed" />
+                <input type="hidden" id="addStuClass" value="${escapeAttr(teacherMajor)}" />
+              ` : `
+                <select id="addStuClass" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">${buildClassOptionsHTML()}</select>
+              `}
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(tx('ឆ្នាំសិក្សា', 'Year'))}</label>
@@ -3513,7 +3337,7 @@
           </div>
           <div class="pt-2 flex justify-end gap-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">${escapeHtml(tx('បោះបង់', 'Cancel'))}</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6c5ce7] text-white text-xs font-semibold">${escapeHtml(tx('រក្សាទុកសិស្ស', 'Save Student'))}</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#6c5ce7] text-white text-xs font-semibold">${escapeHtml(tx('បង្កើតគណនីសិស្ស', 'Create Student Account'))}</button>
           </div>
         </form>
       `;
@@ -3522,16 +3346,25 @@
 
     window.saveNewStudentByAdmin = async function(e) {
       e.preventDefault();
-      if (state.currentUser?.role !== 'admin') return;
+      const role = state.currentUser?.role;
+      if (role !== 'admin' && role !== 'teacher') return;
       const name = document.getElementById('addStuName').value.trim();
       const email = document.getElementById('addStuEmail').value.trim().toLowerCase();
       const password = document.getElementById('addStuPass').value.trim() || '123456';
-      const className = document.getElementById('addStuClass').value;
+      const className = role === 'teacher' ? getUserMajor() : document.getElementById('addStuClass').value;
       const academicYear = document.getElementById('addStuYear').value || 'ឆ្នាំទី 1';
       const shift = normalizeStudentShift(document.getElementById('addStuShift').value);
 
-      if (state.students.some(s => (s.email || '').toLowerCase() === email)) {
-        showToast(tx('អ៊ីមែលសិស្សនេះមានរួចហើយ!', 'Student email already exists!'), 'error');
+      if (!className) {
+        showToast(tx('សូមជ្រើសរើសជំនាញសិក្សា (Major)!', 'Please select a Major!'), 'error');
+        return;
+      }
+      if (
+        email === ADMIN_EMAIL ||
+        state.teachers.some(t => (t.email || '').toLowerCase() === email) ||
+        state.students.some(s => (s.email || '').toLowerCase() === email)
+      ) {
+        showToast(tx('អ៊ីមែលនេះមានរួចហើយនៅក្នុងប្រព័ន្ធ!', 'This email already exists in the system!'), 'error');
         return;
       }
       const id = 'stu_' + Date.now();
@@ -3542,9 +3375,10 @@
         saveStateToLocalStorage();
         renderCurrentPage();
         closeModal();
-        showToast(tx('បានបន្ថែមសិស្សជោគជ័យ!', 'Student added!'), 'success');
+        await logActivity('បានបង្កើតគណនីសិស្សថ្មី', `${name} - ${className} (${academicYear} | ${shift})`);
+        showToast(tx('បានបង្កើតគណនីសិស្សជោគជ័យ!', 'Student account created!'), 'success');
       } catch (err) {
-        showToast(tx('មានបញ្ហាក្នុងការបន្ថែមសិស្ស', 'Error adding student'), 'error');
+        showToast(tx('មានបញ្ហាក្នុងការបង្កើតគណនីសិស្ស', 'Error creating student'), 'error');
       }
     };
 
